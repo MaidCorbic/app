@@ -2767,8 +2767,17 @@
         );
 
 
-      let progress =
-        0;
+      // Keep a high-water mark on the splash element so a second
+      // controller or a delayed mobile callback can never move the UI backwards.
+      const displayedProgress = Number.parseInt(
+        pct?.textContent || bar?.getAttribute('aria-valuenow') || '0',
+        10
+      );
+      let progress = Math.max(
+        0,
+        Math.min(100, Number(splash.dataset.relayProgress) || 0),
+        Number.isFinite(displayedProgress) ? displayedProgress : 0
+      );
 
 
       const setProgress =
@@ -2790,10 +2799,14 @@
             );
 
 
+          splash.dataset.relayProgress = String(progress);
+
+
           if (bar) {
 
             bar.style.width =
               `${progress}%`;
+            bar.setAttribute('aria-valuenow', String(progress));
 
           }
 
