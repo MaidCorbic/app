@@ -1862,3 +1862,90 @@ button:disabled,
 [aria-disabled='true'] {
   cursor: not-allowed !important;
 }
+
+/* Prevent an exposed white page area after the final content/footer. */
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background-color: #02060b;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+/* Refined typography for section footers and footer metadata. */
+#pauseMenu footer,
+#worldMap .contract-terminal-footer,
+#worldMap .district-card footer,
+#worldMap .job-card footer,
+#relayInfoPanel .relay-faq-footer,
+#relay-tactical-map-v3 .relay-map-footer {
+  font-family: 'Manrope', 'DM Mono', sans-serif !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  line-height: 1.55 !important;
+  letter-spacing: 0.045em !important;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+#worldMap .contract-terminal-footer {
+  color: rgba(165, 243, 252, 0.72) !important;
+  font-size: 9px !important;
+  letter-spacing: 0.09em !important;
+}
+
+#worldMap .district-card footer,
+#worldMap .job-card footer {
+  color: #91a7b8 !important;
+  font-size: 10px !important;
+  letter-spacing: 0.025em !important;
+}
+
+#relayInfoPanel .relay-faq-footer {
+  color: #9db2c2 !important;
+  font-size: 9px !important;
+  letter-spacing: 0.035em !important;
+}
+
+#relayInfoPanel .relay-faq-footer-right b {
+  font-family: 'DM Mono', monospace !important;
+  font-size: 9px !important;
+  letter-spacing: 0.07em !important;
+}
+
+#relay-tactical-map-v3 .relay-map-footer .footer-label {
+  font-family: 'Manrope', sans-serif !important;
+  font-size: 8px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.11em !important;
+}
+
+#relay-tactical-map-v3 .relay-map-footer strong {
+  font-family: 'DM Mono', monospace !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.06em !important;
+}
+
+@media (max-width: 600px) {
+  #pauseMenu footer,
+  #worldMap .district-card footer,
+  #worldMap .job-card footer,
+  #relayInfoPanel .relay-faq-footer {
+    font-size: 9px !important;
+    line-height: 1.5 !important;
+  }
+
+  #relay-tactical-map-v3 .relay-map-footer .footer-label {
+    font-size: 7px !important;
+  }
+
+  #relay-tactical-map-v3 .relay-map-footer strong {
+    font-size: 10px !important;
+  }
+}

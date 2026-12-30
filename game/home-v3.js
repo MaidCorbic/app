@@ -1233,7 +1233,19 @@ const gameplayMusicUrl = './assets/audio/music.mp3';
     const start = intro?.querySelector('#start');
 
     forceStartVisible(start);
-    void syncHomeProfile();
+
+    // Render the interactive home shell first. Profile, contracts and daily
+    // operation data are non-critical for first paint, so hydrate them when
+    // the browser has an idle slot (with a bounded fallback on mobile).
+    const hydrateHomeData = () => {
+      void syncHomeProfile();
+    };
+
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(hydrateHomeData, { timeout: 1200 });
+    } else {
+      window.setTimeout(hydrateHomeData, 180);
+    }
   };
 
   /* =========================================================
@@ -1258,6 +1270,68 @@ const gameplayMusicUrl = './assets/audio/music.mp3';
     const pauseAfterTyping = 1200;
     const pauseAfterDeleting = 700;
 
+    // Subtle mechanical keyboard feedback for the phone typewriter animation.
+    // Audio is initialized lazily and safely skipped when the browser blocks it.
+    let typingAudioContext = null;
+    let typingNoiseBuffer = null;
+    let lastTypingSoundAt = 0;
+
+    const playTypingKeySound = () => {
+      const now = performance.now();
+      if (now - lastTypingSoundAt < 34) return;
+      lastTypingSoundAt = now;
+
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+
+        typingAudioContext ||= new AudioContext();
+        if (typingAudioContext.state === 'suspended') {
+          void typingAudioContext.resume().catch(() => {});
+        }
+        if (typingAudioContext.state !== 'running') return;
+
+        if (!typingNoiseBuffer) {
+          const sampleCount = Math.floor(typingAudioContext.sampleRate * 0.018);
+          typingNoiseBuffer = typingAudioContext.createBuffer(
+            1,
+            sampleCount,
+            typingAudioContext.sampleRate
+          );
+          const samples = typingNoiseBuffer.getChannelData(0);
+          for (let i = 0; i < sampleCount; i += 1) {
+            samples[i] = (Math.random() * 2 - 1) * (1 - i / sampleCount);
+          }
+        }
+
+        const source = typingAudioContext.createBufferSource();
+        const filter = typingAudioContext.createBiquadFilter();
+        const gain = typingAudioContext.createGain();
+
+        source.buffer = typingNoiseBuffer;
+        filter.type = 'bandpass';
+        filter.frequency.value = 1850 + Math.random() * 700;
+        filter.Q.value = 0.8;
+        gain.gain.setValueAtTime(0.0001, typingAudioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(
+          0.016 + Math.random() * 0.008,
+          typingAudioContext.currentTime + 0.001
+        );
+        gain.gain.exponentialRampToValueAtTime(
+          0.0001,
+          typingAudioContext.currentTime + 0.018
+        );
+
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(typingAudioContext.destination);
+        source.start();
+        source.stop(typingAudioContext.currentTime + 0.02);
+      } catch {
+        // Audio is optional and must never interrupt the typewriter.
+      }
+    };
+
     const run = () => {
       if (!introVisible()) {
         window.setTimeout(run, 500);
@@ -1267,6 +1341,7 @@ const gameplayMusicUrl = './assets/audio/music.mp3';
       if (!deleting) {
         if (index < text.length) {
           target.textContent += text.charAt(index);
+          playTypingKeySound();
 
           index += 1;
 
