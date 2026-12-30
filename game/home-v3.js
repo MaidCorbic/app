@@ -1265,8 +1265,6 @@ const gameplayMusicUrl = './assets/audio/music.mp3';
     let lastTypingSoundAt = 0;
 
     const playTypingKeySound = () => {
-      if (!window.matchMedia?.('(pointer: coarse)').matches) return;
-
       const now = performance.now();
       if (now - lastTypingSoundAt < 34) return;
       lastTypingSoundAt = now;
