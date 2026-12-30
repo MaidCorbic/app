@@ -2430,13 +2430,17 @@ body.home-v3-active #phaser-game {
 
     padding: 18px 0 12px;
 
-    overflow-y: auto;
-
-    scrollbar-width: none;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
   }
 
   #intro.home-v3 .home-v4-main::-webkit-scrollbar {
-    display: none;
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
   }
 
   #intro.home-v3 .home-v4-main::before {
