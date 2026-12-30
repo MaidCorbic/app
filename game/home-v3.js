@@ -1233,7 +1233,19 @@ const gameplayMusicUrl = './assets/audio/music.mp3';
     const start = intro?.querySelector('#start');
 
     forceStartVisible(start);
-    void syncHomeProfile();
+
+    // Render the interactive home shell first. Profile, contracts and daily
+    // operation data are non-critical for first paint, so hydrate them when
+    // the browser has an idle slot (with a bounded fallback on mobile).
+    const hydrateHomeData = () => {
+      void syncHomeProfile();
+    };
+
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(hydrateHomeData, { timeout: 1200 });
+    } else {
+      window.setTimeout(hydrateHomeData, 180);
+    }
   };
 
   /* =========================================================
